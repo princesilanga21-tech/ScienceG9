@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science 9 - Second Term Examination</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172554}
+header{background:#172554;color:white;padding:22px 15px;text-align:center}
+header h2{font-size:21px;margin:0 0 8px}
+header p{margin:0;font-size:13px}
+main{max-width:700px;margin:20px auto;padding:15px}
+.panel{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 12px #0001}
+.info{display:flex;justify-content:space-between;gap:10px;font-weight:bold;margin-bottom:15px}
+#timer{color:#dc2626}
+#question{font-size:19px;line-height:1.5;margin:20px 0}
+.option{display:block;width:100%;padding:14px;margin:9px 0;border:1px solid #cbd5e1;border-radius:9px;background:white;text-align:left;font-size:15px;color:#172554}
+.option.selected{background:#dbeafe;border-color:#2563eb}
+button{cursor:pointer}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.controls button{flex:1;padding:13px;border:0;border-radius:8px;background:#1d4ed8;color:white;font-weight:bold}
+#submit{background:#dc2626}
+#review{margin-top:15px}
+#result{text-align:center}
+.small{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h2>SCIENCE 9 - SECOND TERM EXAMINATION</h2>
+<p>Major Ecosystems and Resources in the Philippines</p>
+</header>
+<main>
+<div class="panel" id="exam">
+<div class="info">
+<span id="progress">Question 1 of 50</span>
+<span id="timer">60:00</span>
+</div>
+<div class="small">Choose the best answer.</div>
+<div id="question"></div>
+<div id="options"></div>
+<label id="review"><input type="checkbox" id="mark"> Mark for review</label>
+<div class="controls">
+<button onclick="previous()">Previous</button>
+<button onclick="next()">Next</button>
+<button id="submit" onclick="finish()">Submit</button>
+</div>
+</div>
+<div class="panel" id="result" hidden></div>
+</main>
+<script>
+const raw = [
+["What is an ecosystem?",["A community of organisms interacting with their environment","A group of animals only","A place without living things","A collection of rocks"],0],
+["Which is a biotic factor?",["Sunlight","Water","Grass","Temperature"],2],
+["Which is an abiotic factor?",["Fish","Trees","Bacteria","Soil"],3],
+["What is a habitat?",["The natural home of an organism","The food of an organism","A type of weather","A group of predators"],0],
+["Which ecosystem is commonly found along tropical coastlines?",["Desert","Mangrove forest","Grassland","Tundra"],1],
+["What is the main function of mangrove roots?",["Produce flowers only","Help trees float","Anchor trees and trap sediments","Increase ocean salinity"],2],
+["How do mangroves help coastal communities?",["Increase coastal erosion","Protect shorelines from waves and storms","Remove marine animals","Prevent rainfall"],1],
+["Which animals commonly use mangroves as nursery areas?",["Young fish and crustaceans","Polar bears","Camels","Mountain goats"],0],
+["What is a major threat to mangrove forests?",["Responsible planting","Habitat restoration","Coastal development and cutting","Environmental education"],2],
+["What are coral reefs mainly made of?",["Rock crystals","Coral skeletons","Sand dunes","Plant roots"],1],
+["Corals are classified as which type of organism?",["Mammals","Fungi","Reptiles","Animals"],3],
+["What helps give many corals their color and food?",["Zooxanthellae algae","Earthworms","Moss","Soil bacteria"],0],
+["What is coral bleaching?",["Growth of new coral","Loss of algae from coral tissues","Formation of islands","Increase of fish"],1],
+["Which activity can damage coral reefs?",["Marine conservation","Responsible diving","Destructive fishing","Reef monitoring"],2],
+["Why are coral reefs important?",["They support marine biodiversity","They prevent ocean currents","They produce freshwater","They stop all storms"],0],
+["What are seagrasses?",["Seaweeds without roots","Flowering plants living underwater","Small marine animals","Types of coral"],1],
+["Which animal feeds mainly on seagrass?",["Eagle","Carabao","Dugong","Monkey"],2],
+["Why are seagrass beds important?",["Provide food and shelter for marine organisms","Increase pollution","Destroy coral reefs","Prevent fish reproduction"],0],
+["What is a watershed?",["A place where only fish live","Land that drains water into a common body of water","A mountain animal","An artificial lake only"],1],
+["Why are forests important to watersheds?",["Increase erosion","Help absorb and regulate water","Stop rainfall","Remove oxygen"],1],
+["Which Philippine forest type is known for dipterocarp trees?",["Tropical rainforest","Tundra","Desert","Temperate grassland"],0],
+["What is deforestation?",["Planting trees","Removal of large areas of forest","Protecting wildlife","Cleaning rivers"],1],
+["What is one effect of deforestation?",["Increased soil erosion","More forest habitats","Less runoff","More biodiversity in every case"],0],
+["Which is a renewable resource?",["Coal","Petroleum","Solar energy","Natural gas"],2],
+["Which resource is nonrenewable?",["Wind","Sunlight","Geothermal energy","Coal"],3],
+["What does biodiversity mean?",["Variety of life in an area","Number of buildings","Amount of rainfall","Ocean temperature"],0],
+["What is an endemic species?",["A species naturally found only in a particular area","A species found everywhere","An extinct species","An animal only in zoos"],0],
+["Which Philippine animal is endemic to the country?",["Kangaroo","Philippine tarsier","Polar bear","African elephant"],1],
+["What is overfishing?",["Catching fish faster than populations can replace themselves","Raising fish in ponds","Protecting habitats","Studying marine animals"],0],
+["What is the purpose of a Marine Protected Area?",["Allow unlimited fishing","Protect marine habitats and species","Remove coral reefs","Increase pollution"],1],
+["Which is an ecosystem service?",["Flood regulation by wetlands","Plastic production","Illegal logging","Habitat destruction"],0],
+["What is eutrophication?",["Excessive enrichment of water with nutrients","Natural drying of forests","Movement of tides","Cooling of mountain air"],0],
+["What can excessive fertilizers cause in lakes?",["More oxygen at all times","Algal blooms and reduced oxygen","Disappearance of all nutrients","Instant purification"],1],
+["Which action helps reduce plastic pollution?",["Throwing waste into rivers","Burning plastic anywhere","Reducing single-use plastics","Leaving trash on beaches"],2],
+["What is ecological succession?",["Gradual change in an ecosystem over time","Disappearance of sunlight","Daily movement of animals","Daily temperature change"],0],
+["What is a producer in a food chain?",["An organism that makes its own food","An animal that hunts","An organism that eats dead matter only","A decomposer"],0],
+["Which organism is a decomposer?",["Eagle","Mushroom","Grass","Tilapia"],1],
+["What happens to energy as it moves through a food chain?",["It increases at every level","It remains the same","Some energy is lost as heat at each level","It disappears before producers"],2],
+["Which is an example of a food chain?",["Grass → Grasshopper → Frog → Snake","Snake → Sun → Soil → Grass","Water → Rock → Bird → Sun","Frog → Grass → Eagle → Soil"],0],
+["What is a food web?",["A single organism","A network of interconnected food chains","A spider habitat only","A group of nonliving things"],1],
+["Which ecosystem is commonly found in shallow coastal waters?",["Seagrass bed","Polar desert","Tundra","Alpine meadow"],0],
+["What is the role of wetlands?",["Filter water and provide habitats","Increase desertification","Remove aquatic life","Prevent plant growth"],0],
+["Which practice supports sustainable fishing?",["Catching juvenile fish","Destructive fishing","Following fishing regulations","Fishing in protected areas"],2],
+["What is conservation?",["Responsible protection and management of natural resources","Using all resources immediately","Destroying habitats","Ignoring endangered species"],0],
+["Why should endangered species be protected?",["Maintain biodiversity and ecosystem balance","Make ecosystems less diverse","Remove predators","Stop natural processes"],0],
+["Which activity helps restore forests?",["Illegal logging","Reforestation","Burning forests","Dumping waste"],1],
+["How can communities help protect ecosystems?",["Join cleanups and conservation programs","Dump waste into rivers","Destroy habitats","Catch protected wildlife"],0],
+["What is ecotourism?",["Tourism supporting conservation and responsible travel","Tourism that destroys natural areas","Tourism without environmental rules","Tourism focused only on factories"],0],
+["Which resource is used for geothermal energy?",["Heat from inside the Earth","Ocean plastic","Forest leaves","Animal bones"],0],
+["What is the best way to use natural resources?",["Use without limits","Use responsibly and sustainably","Waste whenever possible","Ignore future generations"],1]
+];
+
+let questions=raw.map(q=>({
+ text:q[0],
+ choices:q[1].map((v,i)=>({text:v,correct:i===q[2]}))
+}));
+questions.sort(()=>Math.random()-.5);
+questions.forEach(q=>q.choices.sort(()=>Math.random()-.5));
+
+let current=0;
+let answers=Array(questions.length).fill(null);
+let marks=Array(questions.length).fill(false);
+let time=3600,ended=false;
+
+const $=id=>document.getElementById(id);
+
+function show(){
+ if(ended)return;
+ let q=questions[current];
+ $("progress").textContent=`Question ${current+1} of ${questions.length}`;
+ $("question").textContent=q.text;
+ $("options").innerHTML="";
+ q.choices.forEach((c,i)=>{
+  let b=document.createElement("button");
+  b.className="option"+(answers[current]===i?" selected":"");
+  b.textContent=String.fromCharCode(65+i)+". "+c.text;
+  b.onclick=()=>{answers[current]=i;show()};
+  $("options").appendChild(b);
+ });
+ $("mark").checked=marks[current];
+}
+function previous(){if(current>0){current--;show()}}
+function next(){if(current<questions.length-1){current++;show()}}
+$("mark").onchange=()=>marks[current]=$("mark").checked;
+
+function finish(){
+ if(ended)return;
+ let unanswered=answers.filter(a=>a===null).length;
+ if(!confirm("Submit examination? Unanswered: "+unanswered))return;
+ ended=true;
+ let score=0;
+ questions.forEach((q,i)=>{
+  if(answers[i]!==null&&q.choices[answers[i]].correct)score++;
+ });
+ $("exam").hidden=true;
+ $("result").hidden=false;
+ $("result").innerHTML=`
+ <h2>EXAMINATION RESULT</h2>
+ <h1>${score} / ${questions.length}</h1>
+ <h3>Score: ${(score/questions.length*100).toFixed(1)}%</h3>
+ <p>Unanswered: ${unanswered}</p>
+ <p>Examination completed.</p>
+ <button onclick="location.reload()" style="padding:12px;background:#1d4ed8;color:white;border:0;border-radius:8px">Restart</button>`;
+}
+
+function tick(){
+ if(ended)return;
+ let m=Math.floor(time/60),s=time%60;
+ $("timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+ if(time<=0){
+  finishAutomatically();
+  return;
+ }
+ time--;
+}
+function finishAutomatically(){
+ ended=true;
+ let score=0;
+ let unanswered=answers.filter(a=>a===null).length;
+ questions.forEach((q,i)=>{
+  if(answers[i]!==null&&q.choices[answers[i]].correct)score++;
+ });
+ $("exam").hidden=true;
+ $("result").hidden=false;
+ $("result").innerHTML=`<h2>TIME IS UP</h2><h1>${score} / ${questions.length}</h1><h3>Score: ${(score/questions.length*100).toFixed(1)}%</h3><p>Unanswered: ${unanswered}</p>`;
+}
+show();
+tick();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
